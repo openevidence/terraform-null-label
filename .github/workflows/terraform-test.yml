@@ -1,0 +1,53 @@
+name: Terraform Test
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        terraform_version:
+          - "1.6.0"
+          - "1.15.8"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ matrix.terraform_version }}
+          terraform_wrapper: false
+      - run: terraform init -backend=false
+      - run: terraform test
+      - name: Check exports/context.tf matches variables.tf
+        run: |
+          awk '
+            /^# Copy contents of openevidence\/terraform-null-label\/variables\.tf here$/ { capture = 1; next }
+            /^#### End of copy of openevidence\/terraform-null-label\/variables\.tf$/ { capture = 0; next }
+            capture { print }
+          ' exports/context.tf | sed '1{/^$/d}; ${/^$/d}' | diff -u variables.tf -
+
+  floor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.3.0"
+          terraform_wrapper: false
+      - run: terraform -chdir=tests/floor init -backend=false
+      - run: terraform -chdir=tests/floor apply -auto-approve
+      - name: Check floor output
+        run: |
+          actual="$(terraform -chdir=tests/floor output -raw full_id)"
+          if [ "$actual" != "oe-prod-redis" ]; then
+            echo "expected full_id=oe-prod-redis, got '$actual'" >&2
+            exit 1
+          fi
