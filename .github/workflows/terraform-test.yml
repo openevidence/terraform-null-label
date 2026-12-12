@@ -44,10 +44,17 @@ jobs:
           terraform_wrapper: false
       - run: terraform -chdir=tests/floor init -backend=false
       - run: terraform -chdir=tests/floor apply -auto-approve
-      - name: Check floor output
+      - name: Check floor outputs
         run: |
-          actual="$(terraform -chdir=tests/floor output -raw full_id)"
-          if [ "$actual" != "oe-prod-redis" ]; then
-            echo "expected full_id=oe-prod-redis, got '$actual'" >&2
-            exit 1
-          fi
+          check() {
+            local key="$1" expected="$2" actual
+            actual="$(terraform -chdir=tests/floor output -raw "$key")"
+            if [ "$actual" != "$expected" ]; then
+              echo "expected ${key}=${expected}, got '${actual}'" >&2
+              exit 1
+            fi
+          }
+          check full_id oe-prod-redis
+          check partial_id oe-prod-redis
+          check null_id redis
+          check partial_context_keys 17
