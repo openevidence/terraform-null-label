@@ -80,7 +80,7 @@ description: |-
   **NOTE:** The `null` originally referred to the primary Terraform [provider](https://www.terraform.io/docs/providers/null/index.html) used in this module.
   With Terraform 0.12, this module no longer needs any provider, but the name was kept for continuity.
 
-  - Releases of this module from `0.23.0` onward only work with Terraform 0.13 or newer.
+  - Releases of this module from `0.23.0` onward only work with Terraform 1.3.0 or newer.
   - Releases of this module from `0.12.0` through `0.22.1` support `HCL2` and are compatible with Terraform 0.12 or newer.
   - Releases of this module prior to `0.12.0` are compatible with earlier versions of terraform like Terraform 0.11.
 usage: |-
